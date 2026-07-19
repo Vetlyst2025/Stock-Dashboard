@@ -409,14 +409,15 @@ footer{margin-top:36px;padding-top:16px;border-top:1.5px solid var(--border);fon
       <div id="xlf-signal"></div>
     </div>
     <div class="cc">
-      <div class="cc-lbl">IGV / SMH — Rotation Signal</div>
+      <div class="cc-lbl">SMH / IGV — Rotation Signal (weekly ratio)</div>
       <div class="ratio-prices">
         <div class="ratio-p"><div class="ratio-sym">SMH (Infra)</div><div class="ratio-pval" id="smh-p">--</div><div class="pchg" id="smh-c" style="font-size:13px;"></div></div>
         <div class="ratio-vs">vs</div>
         <div class="ratio-p"><div class="ratio-sym">IGV (Software)</div><div class="ratio-pval" id="igv-p">--</div><div class="pchg" id="igv-c" style="font-size:13px;"></div></div>
       </div>
+      <div class="ratio-num" id="smhigv-ratio" style="margin-top:8px;">--</div>
       <div class="ratio-bar-bg"><div class="ratio-fill fg" id="ratio-fill" style="width:50%"></div></div>
-      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;"><span style="color:var(--red);">Software leading</span><span style="color:var(--green);">Infra leading</span></div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;"><span style="color:var(--red);">Software (ratio &lt;3)</span><span style="color:var(--green);">Infra (ratio &gt;3)</span></div>
       <div class="cc-status" id="ratio-signal" style="margin-top:8px;font-size:14px;"></div>
       <div id="ratio-signal-banner"></div>
     </div>
@@ -918,22 +919,29 @@ function updRatio(smhQ,igvQ){
   const sce=document.getElementById('smh-c');if(sce){const sg=sd>=0?'+':'';sce.textContent=`${sg}${sd.toFixed(2)}%`;sce.className=`pchg ${sd>=0?'up':'dn'}`;}
   const ipe=document.getElementById('igv-p');if(ipe)ipe.textContent=`$${ip.toFixed(2)}`;
   const ice=document.getElementById('igv-c');if(ice){const sg=id>=0?'+':'';ice.textContent=`${sg}${id.toFixed(2)}%`;ice.className=`pchg ${id>=0?'up':'dn'}`;}
-  const diff=sd-id;
-  const pct=Math.min(100,Math.max(0,50+diff*5));
-  const rf=document.getElementById('ratio-fill');if(rf){rf.style.width=`${pct}%`;rf.className=`ratio-fill ${diff>0?'fg':'fr'}`;}
+  // The signal is the SMH/IGV RATIO (weekly close), not the daily % diff.
+  // Ratio well above ~3 = infra leading; recent weekly closes ~6.0. Reference
+  // band here is a coarse daily proxy; the WEEKLY close is the actual signal.
+  const ratio=sp/ip;
+  const rne=document.getElementById('smhigv-ratio');if(rne)rne.textContent=ratio.toFixed(2);
+  const NEUTRAL=3.0;              // below this, leadership is contested
+  // Fill bar: map ratio 2..7 across the bar so 6.0 sits well right (infra)
+  const pct=Math.min(100,Math.max(0,(ratio-2)/5*100));
+  const infra=ratio>=NEUTRAL;
+  const rf=document.getElementById('ratio-fill');if(rf){rf.style.width=`${pct}%`;rf.className=`ratio-fill ${infra?'fg':'fr'}`;}
   const rs=document.getElementById('ratio-signal');
   if(rs){
-    if(diff>1){rs.textContent=`✓ Infrastructure +${diff.toFixed(1)}% vs software — thesis playing out`;rs.className='cc-status c-ok';}
-    else if(diff<-1){rs.textContent=`⚠️ Software +${Math.abs(diff).toFixed(1)}% vs infrastructure — thesis under pressure`;rs.className='cc-status c-d';}
-    else{rs.textContent='Infrastructure and software roughly equal — neutral';rs.className='cc-status';}
+    rs.textContent=`SMH/IGV ratio ${ratio.toFixed(2)} — ${infra?'infra leading':'software leading'} (daily proxy; weekly close is the signal)`;
+    rs.className=`cc-status ${infra?'c-ok':'c-d'}`;
   }
   const ratioSig=document.getElementById('ratio-signal-banner');
   if(ratioSig){
-    if(diff>2)ratioSig.innerHTML=sb('ok','THESIS CONFIRMED — INFRA LEADING','Semiconductor ETF outperforming software. Capital rotating exactly as Visser predicted. Your watchlist names have macro tailwind.');
-    else if(diff>0)ratioSig.innerHTML=sb('ok','THESIS INTACT — MODEST INFRA LEAD','Infrastructure slightly ahead of software. Rotation happening but not accelerating. No change to strategy.');
-    else if(diff>-2)ratioSig.innerHTML=sb('neutral','NEUTRAL — WATCH FOR DIRECTION','Infrastructure and software roughly equal. Rotation thesis not playing out today. Monitor for trend.');
-    else ratioSig.innerHTML=sb('warn','CAUTION — SOFTWARE LEADING','Capital flowing back to software/SaaS. Against the Visser thesis. Do not add infrastructure positions until rotation resumes.');
+    if(ratio>=4)ratioSig.innerHTML=sb('ok','THESIS CONFIRMED — INFRA LEADING','SMH/IGV ratio elevated. Semis outperforming software structurally, as Visser framed. Signal #4 fires on the WEEKLY close — verify Friday ratio, not the daily tick.');
+    else if(ratio>=NEUTRAL)ratioSig.innerHTML=sb('ok','INFRA LEADING — MODEST','Ratio above the neutral zone. Infra ahead of software. Confirm on the weekly close (Rule #7) before treating as a state change.');
+    else ratioSig.innerHTML=sb('warn','CONTESTED — WATCH THE WEEKLY','Ratio near/below neutral. Only a WEEKLY close below the ratio trend flips Signal #4 — a single daily tick is intraweek noise (delta #170).');
   }
+  // Checklist (Signal #4) keys on the ratio: infra leading = ratio >= NEUTRAL.
+  prices['_smhigv_ratio']=ratio;
   prices['_smh']=sd;prices['_igv']=id;
   updateChecklist();
 }
@@ -941,7 +949,7 @@ function updRatio(smhQ,igvQ){
 function updPLTRMSFT(){}
 
 function updateChecklist(){
-  const hyg=prices['HYG']?.p,fg=fgData?.score,smhp=prices['_smh'],igvp=prices['_igv'];
+  const hyg=prices['HYG']?.p,fg=fgData?.score,smhp=prices['_smh'],igvp=prices['_igv'],smhigv=prices['_smhigv_ratio'];
   const vix=prices['VIX']?.p,xlf=prices['XLF'],roc=prices['_spx_roc'];
   let fired=0;
   function setT(dotId,txtId,active,warn,txt){
@@ -954,7 +962,7 @@ function updateChecklist(){
     setT('dot-hyg76','txt-hyg76',hyg<=76,false,`HYG < $76 — ${hyg<=76?'FIRED':'not yet'}`);
   }
   if(fg!==undefined)setT('dot-fg','txt-fg',fg<=25,fg<=40,`F&G: ${Math.round(fg)} — ${fg<=25?'EXTREME FEAR':fg<=40?'fear':'ok'}`);
-  if(smhp!==undefined&&igvp!==undefined)setT('dot-ratio','txt-ratio',smhp>igvp,false,`SMH ${smhp>igvp?'leading':'lagging'} IGV by ${Math.abs(smhp-igvp).toFixed(1)}%`);
+  if(smhigv!==undefined)setT('dot-ratio','txt-ratio',smhigv>=3.0,false,`SMH/IGV ratio ${smhigv.toFixed(2)} — infra ${smhigv>=3.0?'leading':'lagging'} (weekly close is the signal)`);
   if(vix!==undefined)setT('dot-vix','txt-vix',vix>=35,vix>=25,`VIX ${vix.toFixed(1)} — ${vix>=35?'DEPLOY TRIGGER':vix>=25?'ELEVATED':'calm'}`);
   if(xlf&&xlf.ma)setT('dot-xlf','txt-xlf',xlf.p<xlf.ma,false,`XLF $${xlf.p.toFixed(2)} ${xlf.p<xlf.ma?'BELOW':'above'} 200MA $${xlf.ma.toFixed(2)}`);
   if(rsi30Manual!==null)setT('dot-rsi','txt-rsi',rsi30Manual>=20,rsi30Manual>=10,`% SPX RSI<30: ${rsi30Manual.toFixed(1)}% — ${rsi30Manual>=40?'CAPITULATION':rsi30Manual>=20?'elevating':'low'}`);
