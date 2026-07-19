@@ -816,6 +816,29 @@ function renderAll(){
 
 async function gq(sym){try{const r=await fetch(`${W}/quote?symbol=${sym}`);return await r.json();}catch{return null;}}
 
+// ---- Finnhub rate-limit guard ----------------------------------------
+// The free tier allows ~60 calls/minute. A full page load fires ~40 quote
+// calls; firing them in a burst trips the limit and the Worker returns 500s
+// for everything after the cap. gqThrottled serializes all quote calls
+// through a single queue with a minimum gap between them so we stay under
+// the ceiling. One 500 also gets one automatic retry after a short wait.
+let _gqChain=Promise.resolve();
+const GQ_GAP_MS=1100; // ~40 calls => ~44s, safely under 60/min
+function gqThrottled(sym){
+  const run=async()=>{
+    await new Promise(r=>setTimeout(r,GQ_GAP_MS));
+    let q=await gq(sym);
+    // gq swallows errors to null; if the Worker 500'd (rate cap), back off once and retry
+    if(!q||q.error||(q.c===undefined&&q.pc===undefined)){
+      await new Promise(r=>setTimeout(r,1500));
+      q=await gq(sym);
+    }
+    return q;
+  };
+  _gqChain=_gqChain.then(run,run);
+  return _gqChain;
+}
+
 function updCard(s,q){
   if(!q||!q.c)return;
   const{c:p,d:ch,dp:cp}=q;
@@ -1130,7 +1153,7 @@ async function loadXLF(){
   const xlfSig=document.getElementById('xlf-signal');
   const card=document.getElementById('xlf-card');
   try{
-    const q=await gq('XLF');
+    const q=await gqThrottled('XLF');
     if(!q||!q.c){if(xlfSig)xlfSig.innerHTML=mktClosedBadge();return;}
     const p=q.c,ch=q.d,cp=q.dp;
     const pe=document.getElementById('xlf-price');if(pe)pe.textContent=`$${p.toFixed(2)}`;
@@ -1138,10 +1161,9 @@ async function loadXLF(){
     if(ce){const sg=ch>=0?'+':'';ce.textContent=`${sg}${ch.toFixed(2)} (${sg}${cp.toFixed(2)}%)`;ce.className=`xlf-diff ${ch>=0?'up':'dn'}`;}
     const strip=document.getElementById('xlf-strip');if(strip)strip.textContent=`$${p.toFixed(2)}`;
     let ma=0;
-    // Two attempts, each requesting a generous buffer of trading days so a few
-    // missing bars can't drop the clean count below 200. Attempt 1 uses an
-    // explicit ~420-calendar-day window (~290 trading days); attempt 2 falls
-    // back to range=1y (same call shape the VIX card uses reliably).
+    // Two attempts with a generous buffer of trading days so a few missing bars
+    // can't drop the clean count below 200. Attempt 2 uses range=1y (the shape
+    // the VIX card uses reliably).
     const xlfUrls=(()=>{
       const period2=Math.floor(Date.now()/1000);
       const period1=period2-(420*86400);
@@ -1336,15 +1358,17 @@ async function refreshAll(){
   const all=allStocks();
   all.forEach(s=>{const e=document.getElementById(`pr-${s.t}`);if(e)e.textContent='...'});
   for(const s of all){
-    const q=await gq(s.t);
+    const q=await gqThrottled(s.t);
     if(s.t==='HYG')updHYG(q);
     updCard(s,q);
-    await new Promise(r=>setTimeout(r,120));
   }
-  const[btcQ,smhQ,igvQ,pltrQ,msftQ]=await Promise.all([
-    gq('BINANCE:BTCUSDT'),gq('SMH'),gq('IGV'),gq('PLTR'),gq('MSFT')
-  ]);
-  if(btcQ&&btcQ.c)updBTC(btcQ);else{const b2=await gq('BTCUSDT');if(b2&&b2.c)updBTC(b2);}
+  // Serialized (not Promise.all) so these count against the same rate budget
+  const btcQ=await gqThrottled('BINANCE:BTCUSDT');
+  const smhQ=await gqThrottled('SMH');
+  const igvQ=await gqThrottled('IGV');
+  const pltrQ=await gqThrottled('PLTR');
+  const msftQ=await gqThrottled('MSFT');
+  if(btcQ&&btcQ.c)updBTC(btcQ);else{const b2=await gqThrottled('BTCUSDT');if(b2&&b2.c)updBTC(b2);}
   await loadVIX();
   updRatio(smhQ,igvQ);
   if(pltrQ&&msftQ&&pltrQ.c&&msftQ.c)updPLTRMSFT(pltrQ,msftQ);
