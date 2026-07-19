@@ -309,7 +309,6 @@ footer{margin-top:36px;padding-top:16px;border-top:1.5px solid var(--border);fon
     <div class="live-pill"><div class="ldot"></div>LIVE PRICES</div>
     <div class="hdr-btns">
       <button class="hbtn hbtn-p" onclick="refreshAll()">↻ Refresh All</button>
-      <button class="hbtn" onclick="fetchTabNews()">⚡ News This Tab</button>
     </div>
   </div>
 </div>
@@ -325,17 +324,8 @@ footer{margin-top:36px;padding-top:16px;border-top:1.5px solid var(--border);fon
   <div class="mitem"><span class="mname">BAML OAS</span><span class="mval" id="baml-strip">--</span></div>
   <div class="mitem" style="margin-left:auto;"><span class="mname" style="font-size:12px;">All signals required · no single trigger</span></div>
 </div>
-<div class="tabs">
-  <button class="tab active" onclick="switchTab('cmd',this)">📊 Command Center</button>
-  <button class="tab" id="tab-t1" onclick="switchTab('t1',this)">High Conviction <span class="tcnt">2</span></button>
-  <button class="tab" id="tab-rack" onclick="switchTab('rack',this)">Inside the Rack <span class="tcnt">6</span></button>
-  <button class="tab" id="tab-pwr" onclick="switchTab('pwr',this)">Power &amp; Grid <span class="tcnt">7</span></button>
-  <button class="tab" onclick="switchTab('research',this)">🔬 Research Pipeline <span class="tcnt">6</span></button>
-  <button class="tab" onclick="switchTab('mac',this)">Macro Monitor <span class="tcnt">2</span></button>
-</div>
-
 <div class="panel active" id="panel-cmd">
-  <div class="panel-desc">Daily morning briefing. Live data auto-loads on open. Two manual inputs below refresh from StockCharts/Barchart (1-click weekly).</div>
+  <div class="panel-desc">Framework cockpit — 9-signal deployment checklist + macro. Live data auto-loads on open. Two manual inputs below refresh weekly (StockCharts/TradingView). Basket names live in the weekly Excel, not here.</div>
 
   <div class="checklist-banner">
     <div class="checklist-hdr">
@@ -372,6 +362,12 @@ footer{margin-top:36px;padding-top:16px;border-top:1.5px solid var(--border);fon
         <div class="btc-b"><div class="btc-b-lbl">Robinhood</div><div class="btc-b-cost">Cost $76K</div><div class="btc-b-val" id="btc-rh">--</div></div>
       </div>
       <div id="btc-signal"></div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:baseline;gap:10px;">
+        <span class="cc-lbl" style="margin:0;">TSLA</span>
+        <span class="cc-big" id="tsla-price" style="font-size:22px;">--</span>
+        <span class="pchg" id="tsla-chg" style="font-size:13px;"></span>
+        <span class="cc-sub" style="margin-left:auto;">Core DCA · $250/wk</span>
+      </div>
     </div>
     <div class="cc" id="hyg-spark-card">
       <div class="cc-lbl">HYG — 30-Day Trend</div>
@@ -424,13 +420,15 @@ footer{margin-top:36px;padding-top:16px;border-top:1.5px solid var(--border);fon
       <div class="cc-status" id="ratio-signal" style="margin-top:8px;font-size:14px;"></div>
       <div id="ratio-signal-banner"></div>
     </div>
-    <div class="cc" id="pltr-ratio-card">
-      <div class="cc-lbl">PLTR / MSFT — Visser Validation</div>
-      <div class="ratio-num" id="pltr-msft-ratio">--</div>
-      <div class="pchg" id="pltr-msft-chg" style="font-size:13px;margin-top:4px;"></div>
-      <div id="pltr-msft-trend" style="font-size:14px;margin-top:4px;"></div>
-      <div class="cc-sub">Confirmed uptrend since Apr 2025 (Visser March 19). Above 0.34 = bullish.</div>
-      <div id="pltr-msft-signal"></div>
+    <div class="cc" id="rates-card">
+      <div class="cc-lbl">Macro Rates — Weekly Close Watch</div>
+      <div class="xlf-compare" style="gap:18px;">
+        <div class="xlf-item"><div class="xlf-lbl">30Y</div><div class="xlf-val" id="r-30y">--</div><div class="xlf-diff cc-sub" style="margin-top:2px;">Signal #9 &gt;5.00</div></div>
+        <div class="xlf-item"><div class="xlf-lbl">10Y</div><div class="xlf-val" id="r-10y">--</div><div class="xlf-diff cc-sub" style="margin-top:2px;">falsifier &gt;4.60</div></div>
+        <div class="xlf-item"><div class="xlf-lbl">DXY</div><div class="xlf-val" id="r-dxy">--</div><div class="xlf-diff cc-sub" style="margin-top:2px;">falsifier vs 4mo hi</div></div>
+      </div>
+      <div class="cc-status" id="rates-status" style="margin-top:8px;font-size:14px;"></div>
+      <div class="cc-sub">Weekly closes only (Rule #7). Read Friday close in TradingView; these are intraday reference.</div>
     </div>
   </div>
 
@@ -495,46 +493,6 @@ footer{margin-top:36px;padding-top:16px;border-top:1.5px solid var(--border);fon
   </div>
 </div>
 
-<div class="panel" id="panel-t1">
-  <div class="panel-desc">Tier 1 — Deep conviction positions. DCA through pain. Never stop the weekly DCA regardless of price.</div>
-  <div class="cgrid" id="g-t1"></div>
-</div>
-
-<div class="panel" id="panel-rack">
-  <div class="panel-desc">Inside the Rack — Visser Whole Rack Framework. Correction entry only. Wait for pullback then weekly trend confirmation. Hot names use 3-tier entry framework (T1 nibble / T2 framework / T3 deep value).</div>
-  <div class="cgrid" id="g-rack"></div>
-</div>
-
-<div class="panel" id="panel-pwr">
-  <div class="panel-desc">Power &amp; Grid — Original Visser expression. Physical infrastructure outside the data center. Hot names use 3-tier entry framework.</div>
-  <div class="cgrid" id="g-pwr"></div>
-</div>
-
-<div class="panel" id="panel-research">
-  <div class="panel-desc">Research Pipeline — highest-conviction quadrant names from Visser Edge AI Investment Universe (April 14). Live prices only. No entry target or watchlist status until research complete.</div>
-  <div class="cgrid" id="g-research"></div>
-</div>
-
-<div class="panel" id="panel-mac">
-  <div class="panel-desc">Macro Monitor — HYG is the primary deployment trigger. All signals must fire simultaneously before deploying dry powder.</div>
-  <div class="silver-ph" style="margin-bottom:14px;">
-    <div class="silver-ph-hdr">
-      <span class="silver-ph-title">◈ Silver — Visser Thesis-Adjacent · ELEVATED Apr 26</span>
-      <span class="silver-ph-badge">Vehicle TBD · No Position</span>
-    </div>
-    <div class="silver-ph-body">
-      Visser April 26 weekly video: "Silver is lagging here, which means it's a great entry point in my opinion." China imported the most silver ever in March. Visser April 6 paper: silver as critical mineral for AI inference era. Highest electrical/thermal conductivity of any metal. Structural deficit 148.9M oz (2024); 4 consecutive record-demand years. Vehicle decision now top-priority action item — but SLV technically still weak (RSI 48.2). Visser thesis call doesn't override framework: weekly trend flip + Larsson Line still required.
-    </div>
-    <div class="silver-ph-options">
-      <span class="silver-ph-opt">PSLV (physical ETF — preferred)</span>
-      <span class="silver-ph-opt">SLV (unallocated ETF)</span>
-      <span class="silver-ph-opt">WPM (streaming/royalty)</span>
-      <span class="silver-ph-opt">PAAS (miner, high leverage)</span>
-      <span class="silver-ph-opt">AG (miner, high leverage)</span>
-    </div>
-  </div>
-  <div class="cgrid" id="g-mac"></div>
-</div>
 
 <footer>
   <span>Visser AI Macro Nexus · Personal reference only · Not financial advice · Prices: Finnhub · Sentiment: CNN · Credit: FRED · Thesis v April 26, 2026 · 3-Tier Framework Active</span>
@@ -550,88 +508,8 @@ const W='https://financialdashboard.practicemanager.workers.dev';
 // Tier 2 = framework standard (20-25% pullback + weekly trend)
 // Tier 3 = deep value / cascade only (original framework target)
 // vsc = Visser Sunday Technical Dashboard Score (April 24, 2026)
-const WL={
-  t1:[
-    {t:'PLTR',n:'Palantir Technologies',tier:'TIER 1',bc:'bt1',el:'Under $100 + weekly trend flip',lo:80,hi:100,st:'wait',sl:'Wait for Dip',vt:0,vc:0,rv:'',vsc:20,
-     th:'AI Operating System of the West. Maven designated Pentagon program of record (March 22, 2026) — largest US Army AI contract, embedded defense architecture. Apr 24 dashboard: Score 20, Breakdown Risk, RSI 48.6 — setting up. Original sub-$100 target is the *correct* framework target — actually getting closer rather than receding. No recalibration needed.'},
-    {t:'TSLA',n:'Tesla Inc.',tier:'TIER 1',bc:'bt1',el:'Weekly $250 DCA · Block re-entry sub-$400',lo:300,hi:400,st:'watch',sl:'DCA Active',vt:0,vc:0,rv:'',vsc:null,
-     th:'Musk ecosystem proxy: xAI, SpaceX, Optimus, Starlink, Terrafab. Weekly $250 DCA continues. TSLA $25B capex announced April 26 alongside SpaceX $25B + OpenAI/Anthropic each targeting 30 GW. Off Visser dashboard universe. Visser April 22: "I still love Tesla. Looking for the next catalyst to get more involved."'}
-  ],
-  rack:[
-    {t:'VRT',n:'Vertiv Holdings',tier:'TOP PRIORITY',bc:'bt2',el:'3-Tier Recalibration · Apr 26',st:'wait',sl:'Recalibrated Apr 26',vt:4,vc:4,rv:'+',vsc:100,
-     tiers:[
-       {label:'T1',lo:275,hi:290,conf:'50D reclaim + weekly green · ~$3K (~10 sh)'},
-       {label:'T2',lo:245,hi:270,conf:'20-25% pullback + weekly trend · ~$4K (~15 sh)'},
-       {label:'T3',lo:150,hi:180,conf:'Cascade only — original target · ~$5K (~30 sh)'}
-     ],
-     th:'Purest power/cooling play. Liquid cooling, UPS, thermal management for AI data centers. Agentic AI runs 24/7 — forces wholesale shift to liquid cooling. Water/cooling constraint escalating to High by 2028 (DC Model). Apr 24 dashboard: Score 100, RSI 67.8, +17.1% 1M. 3-tier entry recalibrated April 26, 2026.'},
-    {t:'MRVL',n:'Marvell Technology',tier:'TIER 2',bc:'bt2',el:'3-Tier Recalibration · Apr 26',st:'wait',sl:'Momentum Disqualified',vt:4,vc:4,rv:'+',vsc:100,
-     tiers:[
-       {label:'T1',lo:135,hi:140,conf:'50D reclaim + weekly green · ~$3K (~20 sh)'},
-       {label:'T2',lo:115,hi:125,conf:'20-25% pullback + RSI <55 · ~$5K (~40 sh)'},
-       {label:'T3',lo:65,hi:70,conf:'Cascade only — 13x FY28 EPS · ~$4K (~60 sh)'}
-     ],
-     th:'Custom ASICs + optical interconnects + switching fabric. Co-architect on Amazon Trainium and Microsoft Maia. FY2028 guide ~$15B revenue, $5+ EPS. At $65 = 13x FY2028 EPS. Visser Scorecard 4/4/+. Apr 24 dashboard: Score 100, RSI 87.3, +67% 1M — momentum disqualified hard. 3-tier entry recalibrated April 26, 2026.'},
-    {t:'MU',n:'Micron Technology',tier:'TIER 2',bc:'bt2',el:'3-Tier Recalibration · Apr 26',st:'wait',sl:'Memory Bottleneck',vt:4,vc:4,rv:'+',vsc:100,
-     tiers:[
-       {label:'T1',lo:420,hi:440,conf:'50D reclaim or constructive base · ~$3K (~7 sh)'},
-       {label:'T2',lo:370,hi:400,conf:'20-25% pullback + weekly trend · ~$5K (~12 sh)'},
-       {label:'T3',lo:275,hi:285,conf:'Cascade only — original $280 alert · ~$4K (~14 sh)'}
-     ],
-     th:'HBM choke point. 51% of S&P earnings revisions YTD. DRAM contract prices could rise 60% QoQ; NAND similar. Japanese photo-material force majeure (April 21) adds memory production bottleneck risk. Apr 24 dashboard: Score 100, RSI 68.9, +30% 1M. 3-tier entry recalibrated April 26, 2026.'},
-    {t:'CSCO',n:'Cisco Systems',tier:'TIER 2',bc:'bt2',el:'Buy on meaningful pullbacks',lo:60,hi:72,st:'watch',sl:'Monitor',vt:4,vc:3,rv:'+',vsc:100,
-     th:'Agentic AI security + east-west networking. Agentic workflows multiply internal data center hops. CPU orchestration vertical (Visser/Patel April 14). Apr 24 dashboard: Score 100, RSI 69.5. Wait for pullback.'},
-    {t:'PSTG',n:'Pure Storage',tier:'MONITOR',bc:'bh',el:'Wait for confirmed weekly trend flip',lo:55,hi:65,st:'watch',sl:'Chart Not Ready',vt:1,vc:4,rv:'+',vsc:60,
-     th:'RAG-driven agentic workflows make flash storage latency the bottleneck. Visser commentary 4/4 positive revision but technical score 1/4 — chart not confirmed. Apr 24 dashboard: Score 60 (improved from 45), Neutral/Watch. At Larsson Line ~$68-69. No flip yet.'},
-    {t:'AMKR',n:'Amkor Technology',tier:'TIER 2 · NEW',bc:'bt2',el:'3-Tier Entry Defined · Apr 26',st:'wait',sl:'Formal Entry',vt:0,vc:0,rv:'',vsc:100,
-     tiers:[
-       {label:'T1',lo:66,hi:69,conf:'50D reclaim + weekly green · ~$3K (~45 sh)'},
-       {label:'T2',lo:58,hi:63,conf:'20-25% pullback + weekly trend · ~$4K (~70 sh)'},
-       {label:'T3',lo:48,hi:52,conf:'Deeper retrace / cascade · ~$3K (~60 sh)'}
-     ],
-     th:'Formal watchlist entry April 26, 2026. Visser Edge AI Universe top quadrant (Opp 5/5, Concentration 5/5). 10-year TSMC capacity reservation, $7B Arizona facility. Advanced packaging — cleaner infrastructure exposure than AVGO without ASIC customer concentration. Apr 24 dashboard: Score 100, RSI 83.7, +56.4% 1M — momentum disqualified hard, pullback required.'}
-  ],
-  pwr:[
-    {t:'GEV',n:'GE Vernova',tier:'TIER 2',bc:'bt2',el:'3-Tier Recalibration · Apr 26',st:'wait',sl:'Strong but Extended',vt:0,vc:0,rv:'',vsc:100,
-     tiers:[
-       {label:'T1',lo:970,hi:1000,conf:'50D reclaim + weekly green · ~$3K (~3 sh)'},
-       {label:'T2',lo:850,hi:920,conf:'20-25% pullback + weekly trend · ~$4K (~5 sh)'},
-       {label:'T3',lo:720,hi:750,conf:'Cascade only — original target · ~$5K (~7 sh)'}
-     ],
-     th:'Purest original Visser expression. Power gen + gas turbines + grid equipment. Gas Turbine Supply Wall ACUTE through 2028. GEV+Siemens 142 GW backlog. Meta-Entergy 10-plant template. Apr 24 dashboard: Score 100, RSI 80.4, +24.4% 1M — momentum disqualified. 3-tier entry recalibrated April 26, 2026.'},
-    {t:'PWR',n:'Quanta Services',tier:'TIER 2',bc:'bt2',el:'~$300s on pullbacks',lo:280,hi:320,st:'wait',sl:'Wait for Dip',vt:0,vc:0,rv:'',vsc:100,
-     th:'Electrical grid buildout + utility infrastructure. Entergy building 240 miles of new 500kV transmission for Meta Hyperion alone. DC Model Transmission/Grid constraint ACUTE. Apr 24 dashboard: Score 100, +33% 3M. In trend but framework chase risk above. Hold.'},
-    {t:'CEG',n:'Constellation Energy',tier:'TIER 2',bc:'bt2',el:'~$200s on pullbacks',lo:190,hi:230,st:'wait',sl:'Improving · No Flip',vt:0,vc:0,rv:'',vsc:70,
-     th:'Nuclear + Microsoft data center contracts. CyrusOne/Constellation 760 MW TX deal confirms thesis. Apr 24 dashboard: Score 70 (up from 20), Constructive setup forming. Watch for next 1-2 weekly closes for trend flip. Hold off discretionary add until then.'},
-    {t:'VST',n:'Vistra Corp',tier:'TIER 2',bc:'bt2',el:'~$150s on pullbacks',lo:145,hi:170,st:'watch',sl:'In Zone · No Flip',vt:0,vc:0,rv:'',vsc:55,
-     th:'Gas + nuclear mix for data centers. Meta Hyperion 7.5 GW gas + 2.5 GW solar/battery = exact VST thesis. Apr 24 dashboard: Score 55 (up from 25), Neutral/Watch. In target zone but no flip yet. Patience.'},
-    {t:'ETN',n:'Eaton Corporation',tier:'TIER 2',bc:'bt2',el:'15–20% pullbacks from recent highs',lo:290,hi:320,st:'watch',sl:'Lower Priority · Hot',vt:2,vc:3,rv:'−',vsc:100,
-     th:'⚠️ Visser negative revision — lower priority vs. GEV/VRT. Apr 24 dashboard: Score 100, RSI 72.4, "Strong but Extended". Diversified industrial with looser thesis fit. Deprioritize.'},
-    {t:'GLW',n:'Corning Inc.',tier:'TIER 2',bc:'bt2',el:'3-Tier · Insider Flag Gates',st:'watch',sl:'⚠ INSIDER FLAG PENDING',vt:0,vc:0,rv:'',vsc:100,insiderFlag:true,
-     tiers:[
-       {label:'T1',lo:148,hi:155,conf:'50D reclaim + flag resolved · ~$3K (~20 sh)'},
-       {label:'T2',lo:135,hi:145,conf:'20-25% pullback + flag resolved · ~$4K (~30 sh)'},
-       {label:'T3',lo:125,hi:130,conf:'Original target + flag resolved · ~$5K (~40 sh)'}
-     ],
-     th:'Fiber optics + specialty glass. Apr 24 dashboard: Score 100, +20.2% 1M — running strong. ⚠ Insider selling flag remains unresolved. NO TIER FIRES until resolved regardless of price. 3-tier entry recalibrated April 26, 2026 — entire framework gated on flag resolution.'},
-    {t:'SMH',n:'VanEck Semiconductor ETF',tier:'TIER 2',bc:'bt2',el:'Buy on meaningful pullbacks',lo:200,hi:230,st:'watch',sl:'Monitor',vt:0,vc:0,rv:'',vsc:null,
-     th:'Broad ETF expression of infrastructure + hardware long thesis. Diversified semiconductor exposure for the AI buildout. Cleaner than single-name risk if thesis broadens further.'}
-  ],
-  research:[
-    {t:'ASML',n:'ASML Holding',tier:'PIPELINE',bc:'bp',sub:'EUV lithography monopoly · Score 95',vsc:95},
-    {t:'KLAC',n:'KLA Corp',tier:'PIPELINE',bc:'bp',sub:'Metrology & inspection oligopoly · Score 100',vsc:100},
-    {t:'LSCC',n:'Lattice Semiconductor',tier:'PIPELINE',bc:'bp',sub:'Low-power FPGA edge compute · Score 100',vsc:100},
-    {t:'ARM',n:'Arm Holdings',tier:'PIPELINE',bc:'bp',sub:'Universal edge IP toll road · Score 100 · Hot',vsc:100},
-    {t:'SNPS',n:'Synopsys',tier:'PIPELINE',bc:'bp',sub:'EDA duopoly — Visser reweight target · Score 70',vsc:70},
-    {t:'CDNS',n:'Cadence Design Systems',tier:'PIPELINE',bc:'bp',sub:'EDA duopoly — Visser reweight target · Score 90',vsc:90}
-  ],
-  mac:[
-    {t:'HYG',n:'iShares High Yield Bond ETF',tier:'MACRO',bc:'bm',el:'$78 Early Warning · $76 Action Trigger',lo:76,hi:78,st:'trigger',sl:'Monitor Daily',vt:0,vc:0,rv:'',vsc:null,
-     th:'Primary deployment trigger for $25K dry powder. $78 = early warning. $76 = action trigger. Require multiple signals simultaneously. CCC/BB spread acceleration is now the leading edge per Visser — see BAML card on Command Center. Medallia default (April 26) = first concrete cascade datapoint.'},
-    {t:'IBIT',n:'iShares Bitcoin Trust',tier:'MACRO',bc:'bm',el:'BTC proxy · DCA via direct BTC',lo:38,hi:48,st:'watch',sl:'BTC MACD Bottom Active',vt:0,vc:0,rv:'',vsc:55,
-     th:'BTC weekly MACD bottom call active April 26 (Visser). $95-100K target if move plays out. Cold storage anchor unchanged — never trade. Morgan Stanley institutional alignment (Stablecoin Reserves Portfolio + own BTC ETF) confirms digital-asset transition.'}
-  ]
-};
+const WL={cmd:[]};
+function allStocks(){return[];};
 
 const prices={};
 const earningDates={};
@@ -644,191 +522,27 @@ let spxCandles=[];
 let rsi30Manual=null;
 let dvolManual=null;
 
-function allStocks(){return[...WL.t1,...WL.rack,...WL.pwr,...WL.research,...WL.mac];}
-
 function sb(type,verdict,explain){
   return`<div class="signal-banner sb-${type}"><div class="sb-dot sbd-${type}"></div><div class="sb-content"><div class="sb-verdict sv-${type}">${verdict}</div><div class="sb-explain">${explain}</div></div></div>`;
 }
 
 function mktClosedBadge(){return`<div class="mkt-closed-badge">Market Closed — Data Unavailable</div>`;}
 
-function switchTab(name,btn){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('panel-'+name).classList.add('active');
-  activeTab=name;
-  if(name==='cmd'){
-    if(hyg30.length>1)setTimeout(drawHYGSpark,100);
-    if(baml30.length>1)setTimeout(drawBAMLSpark,100);
-  }
-}
-
-function dist(s,p){
-  if(!p||p<=0)return null;
-  if(p>=s.lo&&p<=s.hi)return{lbl:'In entry zone',pct:100,cls:'fg',tc:'var(--green)',zone:true};
-  if(p<s.lo){const n=((s.lo-p)/s.lo*100).toFixed(1);return{lbl:`${n}% below target`,pct:100,cls:'fa',tc:'var(--accent)',zone:false};}
-  const n=((p-s.hi)/p*100).toFixed(1);
-  const f=Math.max(2,Math.min(95,100-parseFloat(n)*2));
-  let cls='fr',tc='var(--red)';
-  if(parseFloat(n)<10){cls='fy';tc='var(--yellow)';}
-  if(parseFloat(n)<5){cls='fg';tc='var(--green)';}
-  return{lbl:`${n}% drop to entry`,pct:f,cls,tc,zone:false};
-}
-
-function earnBadge(ticker){
-  const d=earningDates[ticker];if(!d)return'';
-  const days=Math.ceil((new Date(d)-new Date())/(86400000));
-  if(days<0)return`<span class="earn-badge eb-ok">Earnings past</span>`;
-  if(days<=7)return`<span class="earn-badge eb-close">Earnings ${days}d ⚠</span>`;
-  if(days<=21)return`<span class="earn-badge eb-soon">Earnings ${days}d</span>`;
-  return`<span class="earn-badge eb-ok">Earnings ${days}d</span>`;
-}
-
-function scoreBadge(score){
-  if(score===null||score===undefined)return'';
-  let cls='sb-cold',lbl='Cold';
-  if(score>=85){cls='sb-hot';lbl='Hot';}
-  else if(score>=60){cls='sb-warm';lbl='Warm';}
-  else if(score>=40){cls='sb-cool';lbl='Cool';}
-  return`<span class="score-badge ${cls}" title="Visser Dashboard Score (April 24, 2026)">Score ${score}</span>`;
-}
-
-// ===== 3-Tier Entry Framework helpers (April 26, 2026) =====
-function mkTierSection(s){
-  if(!s.tiers||!s.tiers.length)return'';
-  const flagWarn=s.insiderFlag
-    ?`<div class="tier-flag-warn">⚠ INSIDER FLAG UNRESOLVED — No tier fires regardless of price</div>`
-    :'';
-  const rows=s.tiers.map((t,i)=>{
-    const idx=i+1;
-    const rid=`tr-${idx}-${s.t}`;
-    return`<div class="tier-row tz-out" id="${rid}">
-      <span class="tier-label">${t.label}</span>
-      <div class="tier-meta">
-        <span class="tier-range">$${t.lo}–${t.hi}</span>
-        <span class="tier-conf">${t.conf||''}</span>
-      </div>
-      <span class="tier-status" id="${rid}-st">○ —</span>
-      <span class="tier-pct" id="${rid}-pc">--</span>
-    </div>`;
-  }).join('');
-  return`<div class="tier-sec">
-    <div class="tier-sec-hdr">
-      <span>▸ 3-Tier Entry Framework</span>
-      <span class="tier-sec-hdr-note">Section 8.5 · Apr 26 recalibration</span>
-    </div>
-    ${flagWarn}
-    ${rows}
-  </div>`;
-}
-
-function updTierZones(s,p){
-  if(!s.tiers||!s.tiers.length||!p)return;
-  s.tiers.forEach((tier,i)=>{
-    const idx=i+1;
-    const rid=`tr-${idx}-${s.t}`;
-    const row=document.getElementById(rid);
-    const stEl=document.getElementById(`${rid}-st`);
-    const pcEl=document.getElementById(`${rid}-pc`);
-    if(!row||!stEl||!pcEl)return;
-    const mid=(tier.lo+tier.hi)/2;
-    const pct=((p-mid)/mid*100);
-    let status,cls;
-    if(s.insiderFlag){
-      status='⚠ FLAG';cls='tz-flag';
-    }else if(p<tier.lo){
-      status='✓ BELOW';cls='tz-below';
-    }else if(p>=tier.lo&&p<=tier.hi){
-      status='● IN ZONE';cls='tz-in';
-    }else if(p<tier.hi*1.05){
-      status='○ NEAR';cls='tz-near';
-    }else{
-      status='○ —';cls='tz-out';
-    }
-    stEl.textContent=status;
-    pcEl.textContent=`${pct>=0?'+':''}${pct.toFixed(1)}%`;
-    row.className=`tier-row ${cls}`;
-  });
-}
-
-function mkCard(s,variant='normal'){
-  const macro=variant==='macro',pipeline=variant==='pipeline';
-  if(pipeline){
-    return`<div class="card pcard" id="cd-${s.t}">
-      <div class="ctop">
-        <div class="cid">
-          <div class="trow"><span class="ticker">${s.t}</span><span class="cbadge ${s.bc}">${s.tier}</span>${scoreBadge(s.vsc)}</div>
-          <div class="coname">${s.n}</div>
-        </div>
-        <div class="pblock"><span class="lprice" id="pr-${s.t}">--</span><span class="pchg" id="ch-${s.t}">--</span></div>
-      </div>
-      <div class="thesis" style="font-size:13px;padding:12px 20px;">${s.sub}</div>
-      <div class="nsec">
-        <div class="nhdr"><span class="ntitle">▸ News</span><button class="nbtn" id="nb-${s.t}" onclick="fetchNews('${s.t}')">Fetch News</button></div>
-        <div class="ncontent" id="nw-${s.t}"><span class="nph">Research only — no position. Click fetch for news →</span></div>
-      </div>
-    </div>`;
-  }
-  const hs=s.vt>0;let sc='';
-  if(hs){
-    let td='',cd='';
-    for(let i=1;i<=4;i++)td+=`<div class="sdot ${i<=s.vt?'son':'soff'}"></div>`;
-    for(let i=1;i<=4;i++)cd+=`<div class="sdot ${i<=s.vc?'son':'soff'}"></div>`;
-    const rv=s.rv==='+'?`<span class="rpos">▲ +</span>`:s.rv==='−'?`<span class="rneg">▼ −</span>`:'';
-    sc=`<div class="srow"><div class="sitem"><div class="sdots">${td}</div><span class="slbl">Tech ${s.vt}/4</span></div><div class="sitem"><div class="sdots">${cd}</div><span class="slbl">Comm ${s.vc}/4</span></div>${rv?`<div class="sitem">${rv}</div>`:''}</div>`;
-  }
-  const scls=s.st==='wait'?'sw':s.st==='trigger'?'st':'swt';
-  // Tiered cards: header section without progress bar, followed by tier rows
-  // Non-tiered cards: traditional single-zone progress bar
-  const entryBlock=s.tiers
-    ?`<div class="esec">
-        <div class="etop"><span class="elbl">Entry Target</span><span class="eval">${s.el}</span><span class="estatus ${scls}" id="es-${s.t}">${s.sl}</span></div>
-      </div>
-      ${mkTierSection(s)}`
-    :`<div class="esec">
-        <div class="etop"><span class="elbl">Entry Target</span><span class="eval">${s.el}</span><span class="estatus ${scls}" id="es-${s.t}">${s.sl}</span></div>
-        <div class="drow"><div class="dbg"><div class="dfill" id="db-${s.t}" style="width:0%"></div></div><span class="dpct" id="dp-${s.t}" style="color:var(--muted)">--</span></div>
-      </div>`;
-  return`<div class="${macro?'card mcard':'card'}" id="cd-${s.t}">
-    <div class="ctop">
-      <div class="cid"><div class="trow"><span class="ticker">${s.t}</span><span class="cbadge ${s.bc}">${s.tier}</span>${scoreBadge(s.vsc)}<span id="eb-${s.t}"></span></div><div class="coname">${s.n}</div></div>
-      <div class="pblock"><span class="lprice" id="pr-${s.t}">--</span><span class="pchg" id="ch-${s.t}">--</span></div>
-    </div>
-    ${entryBlock}
-    ${sc}
-    <div class="thesis">${s.th}</div>
-    <div class="nsec">
-      <div class="nhdr"><span class="ntitle">▸ News &amp; Thesis Impact</span><button class="nbtn" id="nb-${s.t}" onclick="fetchNews('${s.t}')">Fetch News</button></div>
-      <div class="ncontent" id="nw-${s.t}"><span class="nph">Click "Fetch News" for AI-powered analysis →</span></div>
-    </div>
-  </div>`;
-}
+function switchTab(){}
 
 function renderAll(){
-  document.getElementById('vd-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  document.getElementById('g-t1').innerHTML=WL.t1.map(s=>mkCard(s)).join('');
-  document.getElementById('g-rack').innerHTML=WL.rack.map(s=>mkCard(s)).join('');
-  document.getElementById('g-pwr').innerHTML=WL.pwr.map(s=>mkCard(s)).join('');
-  document.getElementById('g-research').innerHTML=WL.research.map(s=>mkCard(s,'pipeline')).join('');
-  document.getElementById('g-mac').innerHTML=WL.mac.map(s=>mkCard(s,'macro')).join('');
+  document.getElementById("vd-date").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
 }
 
-async function gq(sym){try{const r=await fetch(`${W}/quote?symbol=${sym}`);return await r.json();}catch{return null;}}
+async function gq(sym){try{const r=await fetch(W+"/quote?symbol="+sym);return await r.json();}catch{return null;}}
 
-// ---- Finnhub rate-limit guard ----------------------------------------
-// The free tier allows ~60 calls/minute. A full page load fires ~40 quote
-// calls; firing them in a burst trips the limit and the Worker returns 500s
-// for everything after the cap. gqThrottled serializes all quote calls
-// through a single queue with a minimum gap between them so we stay under
-// the ceiling. One 500 also gets one automatic retry after a short wait.
+// ---- Finnhub rate-limit guard ----
 let _gqChain=Promise.resolve();
-const GQ_GAP_MS=1100; // ~40 calls => ~44s, safely under 60/min
+const GQ_GAP_MS=400;
 function gqThrottled(sym){
   const run=async()=>{
     await new Promise(r=>setTimeout(r,GQ_GAP_MS));
     let q=await gq(sym);
-    // gq swallows errors to null; if the Worker 500'd (rate cap), back off once and retry
     if(!q||q.error||(q.c===undefined&&q.pc===undefined)){
       await new Promise(r=>setTimeout(r,1500));
       q=await gq(sym);
@@ -837,31 +551,6 @@ function gqThrottled(sym){
   };
   _gqChain=_gqChain.then(run,run);
   return _gqChain;
-}
-
-function updCard(s,q){
-  if(!q||!q.c)return;
-  const{c:p,d:ch,dp:cp}=q;
-  const pe=document.getElementById(`pr-${s.t}`);if(pe)pe.textContent=`$${p.toFixed(2)}`;
-  const ce=document.getElementById(`ch-${s.t}`);
-  if(ce){const sg=ch>=0?'+':'';ce.textContent=`${sg}${ch.toFixed(2)} (${sg}${cp.toFixed(2)}%)`;ce.className=`pchg ${ch>0?'up':ch<0?'dn':'fl'}`;}
-  // Tiered cards: update tier zones and skip single-zone bar
-  if(s.tiers&&s.tiers.length){
-    updTierZones(s,p);
-    prices[s.t]={p,ch,cp};
-    return;
-  }
-  // Non-tiered cards: original distance bar logic
-  if(s.lo!==undefined){
-    const di=dist(s,p);
-    if(di){
-      const be=document.getElementById(`db-${s.t}`);const de=document.getElementById(`dp-${s.t}`);const se=document.getElementById(`es-${s.t}`);
-      if(be){be.className=`dfill ${di.cls}`;be.style.width=`${di.pct}%`;}
-      if(de){de.textContent=di.lbl;de.style.color=di.tc;}
-      if(se&&di.zone){se.textContent='In Entry Zone';se.className='estatus sz';}
-    }
-  }
-  prices[s.t]={p,ch,cp};
 }
 
 function updHYG(q){
@@ -908,6 +597,27 @@ function updBTC(q){
     if(coldPct>100)btcSig.innerHTML=sb('ok','COLD STORAGE 2X+ COST BASIS','Never trade this position. Weekly MACD buy signal active. Visser Apr 26 bottom call: $95-100K target. Negative real rates approaching. Let it compound.');
     else if(p>=42000)btcSig.innerHTML=sb('ok','ABOVE ALL COST BASES — HOLD','All three BTC positions in profit. Cold storage never trades. Hold until thesis changes.');
     else btcSig.innerHTML=sb('warn','ROBINHOOD BTC UNDERWATER','RH position below $76K cost basis. Normal BTC volatility. Never panic sell. Scarcity thesis is multi-year.');
+  }
+}
+
+function updTSLA(q){
+  if(!q||!q.c)return;
+  const p=q.c,ch=q.d,cp=q.dp;
+  const pe=document.getElementById('tsla-price');if(pe)pe.textContent=`$${p.toFixed(2)}`;
+  const ce=document.getElementById('tsla-chg');
+  if(ce){const sg=ch>=0?'+':'';ce.textContent=`${sg}${ch.toFixed(2)} (${sg}${cp.toFixed(2)}%)`;ce.className=`pchg ${ch>=0?'up':'dn'}`;}
+}
+
+function updRates(y30,y10,dxy){
+  const set=(id,v,suf)=>{const el=document.getElementById(id);if(el)el.textContent=(v!=null&&!isNaN(v))?v.toFixed(suf===''?3:2)+suf:'--';};
+  set('r-30y',y30,'%');set('r-10y',y10,'%');set('r-dxy',dxy,'');
+  const st=document.getElementById('rates-status');
+  if(st){
+    const bits=[];
+    if(y30!=null)bits.push(`30Y ${y30>=5?'≥5.00 ✓ (Signal #9 leg1)':'<5.00'}`);
+    if(y10!=null)bits.push(`10Y ${y10>4.60?'>4.60 ⚠':'<4.60'}`);
+    st.textContent=bits.join(' · ');
+    st.className='cc-status';
   }
 }
 
@@ -1153,7 +863,7 @@ async function loadXLF(){
   const xlfSig=document.getElementById('xlf-signal');
   const card=document.getElementById('xlf-card');
   try{
-    const q=await gqThrottled('XLF');
+    const q=await gq('XLF');
     if(!q||!q.c){if(xlfSig)xlfSig.innerHTML=mktClosedBadge();return;}
     const p=q.c,ch=q.d,cp=q.dp;
     const pe=document.getElementById('xlf-price');if(pe)pe.textContent=`$${p.toFixed(2)}`;
@@ -1161,30 +871,20 @@ async function loadXLF(){
     if(ce){const sg=ch>=0?'+':'';ce.textContent=`${sg}${ch.toFixed(2)} (${sg}${cp.toFixed(2)}%)`;ce.className=`xlf-diff ${ch>=0?'up':'dn'}`;}
     const strip=document.getElementById('xlf-strip');if(strip)strip.textContent=`$${p.toFixed(2)}`;
     let ma=0;
-    // Two attempts with a generous buffer of trading days so a few missing bars
-    // can't drop the clean count below 200. Attempt 2 uses range=1y (the shape
-    // the VIX card uses reliably).
-    const xlfUrls=(()=>{
+    try{
       const period2=Math.floor(Date.now()/1000);
-      const period1=period2-(420*86400);
-      return [
-        `https://query1.finance.yahoo.com/v8/finance/chart/XLF?interval=1d&period1=${period1}&period2=${period2}`,
-        `https://query1.finance.yahoo.com/v8/finance/chart/XLF?interval=1d&range=1y`
-      ];
-    })();
-    for(const yahooUrl of xlfUrls){
-      try{
-        const yr=await fetch(`${W}/fetch?url=${encodeURIComponent(yahooUrl)}`,{signal:AbortSignal.timeout(15000)});
-        if(yr.ok){
-          const yraw=await yr.json();
-          const closes=yraw?.chart?.result?.[0]?.indicators?.quote?.[0]?.close;
-          if(closes){
-            const clean=closes.filter(v=>v!=null);
-            if(clean.length>=200){ma=clean.slice(-200).reduce((a,b)=>a+b,0)/200;xlf200ma=ma;break;}
-          }
+      const period1=period2-(290*86400);
+      const yahooUrl=`https://query1.finance.yahoo.com/v8/finance/chart/XLF?interval=1d&period1=${period1}&period2=${period2}`;
+      const yr=await fetch(`${W}/fetch?url=${encodeURIComponent(yahooUrl)}`,{signal:AbortSignal.timeout(12000)});
+      if(yr.ok){
+        const yraw=await yr.json();
+        const closes=yraw?.chart?.result?.[0]?.indicators?.quote?.[0]?.close;
+        if(closes&&closes.length>=200){
+          const clean=closes.filter(v=>v!=null);
+          if(clean.length>=200){ma=clean.slice(-200).reduce((a,b)=>a+b,0)/200;xlf200ma=ma;}
         }
-      }catch(ye){}
-    }
+      }
+    }catch(ye){}
     const mae=document.getElementById('xlf-ma');
     if(ma>0){
       if(mae)mae.textContent=`$${ma.toFixed(2)}`;
@@ -1238,26 +938,7 @@ function updRatio(smhQ,igvQ){
   updateChecklist();
 }
 
-function updPLTRMSFT(pltrQ,msftQ){
-  if(!pltrQ||!msftQ||!pltrQ.c||!msftQ.c)return;
-  const ratio=pltrQ.c/msftQ.c;
-  const ratioDayAgo=(pltrQ.c-pltrQ.d)/(msftQ.c-msftQ.d);
-  const ratioChg=((ratio-ratioDayAgo)/ratioDayAgo*100).toFixed(2);
-  const re=document.getElementById('pltr-msft-ratio');if(re)re.textContent=ratio.toFixed(4);
-  const ce=document.getElementById('pltr-msft-chg');
-  if(ce){const sg=ratioChg>=0?'+':'';ce.textContent=`${sg}${ratioChg}% today`;ce.className=`pchg ${ratioChg>=0?'up':'dn'}`;}
-  const te=document.getElementById('pltr-msft-trend');const card=document.getElementById('pltr-ratio-card');
-  if(ratio>=0.35){if(te){te.textContent='✓ Above Visser reference (~0.34) — uptrend intact';te.className='c-ok';}if(card)card.className='cc ok';}
-  else if(ratio>=0.30){if(te){te.textContent='Approaching support — watch closely';te.className='c-w';}if(card)card.className='cc warn';}
-  else{if(te){te.textContent='Below reference — thesis weakening';te.className='c-d';}if(card)card.className='cc danger';}
-  const sig=document.getElementById('pltr-msft-signal');
-  if(sig){
-    if(ratio>=0.35)sig.innerHTML=sb('ok','UPTREND INTACT — PLTR GAINING ON MSFT','PLTR outperforming Microsoft. Visser validated this chart March 19 as the software exception — orchestration layer on top of the whole rack.');
-    else if(ratio>=0.30)sig.innerHTML=sb('warn','APPROACHING SUPPORT — WATCH CAREFULLY','PLTR/MSFT ratio near Visser reference level. If breaks below 0.30, re-evaluate the $100 entry thesis.');
-    else sig.innerHTML=sb('danger','RATIO WEAKENING — THESIS UNDER REVIEW','PLTR losing ground to Microsoft. Review thesis before committing to entry. Wait for ratio to stabilize.');
-  }
-  prices['_pltr_msft']=ratio;
-}
+function updPLTRMSFT(){}
 
 function updateChecklist(){
   const hyg=prices['HYG']?.p,fg=fgData?.score,smhp=prices['_smh'],igvp=prices['_igv'];
@@ -1293,137 +974,55 @@ function updateChecklist(){
   if(banner)banner.style.borderLeftColor=fired>=5?'var(--red)':fired>=3?'var(--yellow)':fired>=1?'var(--accent)':'var(--border2)';
 }
 
-function updateTabAlerts(){
-  const tabMap=[
-    {tabId:'tab-t1',stocks:WL.t1},
-    {tabId:'tab-rack',stocks:WL.rack},
-    {tabId:'tab-pwr',stocks:WL.pwr},
-  ];
-  tabMap.forEach(({tabId,stocks})=>{
-    const btn=document.getElementById(tabId);if(!btn)return;
-    const existing=btn.querySelector('.tab-alert');if(existing)existing.remove();
-    let level=0;let inZoneTickers=[];let approachingTickers=[];
-    stocks.forEach(s=>{
-      const pd=prices[s.t];if(!pd||!pd.p)return;
-      const p=pd.p;
-      // Tiered cards: use T1 (highest tier, most likely to hit) for alert
-      if(s.tiers&&s.tiers.length){
-        if(s.insiderFlag)return; // GLW: no alert until flag resolved
-        const t1=s.tiers[0];
-        if(p>=t1.lo&&p<=t1.hi){level=Math.max(level,2);inZoneTickers.push(s.t+' (T1)');}
-        else if(p>t1.hi){
-          const pctAbove=(p-t1.hi)/p*100;
-          if(pctAbove<=10){level=Math.max(level,1);approachingTickers.push(s.t+' (T1)');}
-        }else{
-          // Below T1 — check T2
-          const t2=s.tiers[1];
-          if(t2&&p>=t2.lo&&p<=t2.hi){level=Math.max(level,2);inZoneTickers.push(s.t+' (T2)');}
-        }
-        return;
-      }
-      // Non-tiered cards: original logic
-      if(s.lo===undefined)return;
-      if(p>=s.lo&&p<=s.hi){level=Math.max(level,2);inZoneTickers.push(s.t);}
-      else if(p>s.hi){
-        const pctAbove=(p-s.hi)/p*100;
-        if(pctAbove<=10){level=Math.max(level,1);approachingTickers.push(s.t);}
-      }
-    });
-    if(level===0)return;
-    const badge=document.createElement('span');
-    badge.className=`tab-alert ${level===2?'tab-alert-fire':'tab-alert-warn'}`;
-    badge.textContent='!';
-    const tickers=level===2?inZoneTickers:approachingTickers;
-    badge.title=level===2?`In entry zone: ${tickers.join(', ')}`:`Approaching entry zone (within 10%): ${tickers.join(', ')}`;
-    btn.appendChild(badge);
-  });
-}
+function updateTabAlerts(){}
 
-async function loadEarnings(){
-  try{
-    const today=new Date().toISOString().split('T')[0];
-    const future=new Date(Date.now()+90*86400000).toISOString().split('T')[0];
-    const r=await fetch(`${W}/earnings?from=${today}&to=${future}`);
-    const d=await r.json();
-    const tickers=allStocks().map(s=>s.t).filter(t=>t!=='HYG'&&t!=='SMH');
-    if(d?.earningsCalendar){
-      d.earningsCalendar.forEach(e=>{if(tickers.includes(e.symbol))earningDates[e.symbol]=e.date;});
-      tickers.forEach(t=>{const el=document.getElementById(`eb-${t}`);if(el)el.innerHTML=earnBadge(t);});
-    }
-  }catch{}
+async function loadEarnings(){}
+
+async function loadRates(){
+  // 30Y (^TYX), 10Y (^TNX) via Yahoo; both are yield*10 on Yahoo's CBOE tickers.
+  // DXY via DX-Y.NYB. Intraday reference only — weekly close is read in TradingView.
+  const pull=async(sym)=>{
+    try{
+      const u=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=5d`;
+      const r=await fetch(`${W}/fetch?url=${encodeURIComponent(u)}`,{signal:AbortSignal.timeout(12000)});
+      if(!r.ok)return null;
+      const j=await r.json();
+      const res=j?.chart?.result?.[0];
+      const meta=res?.meta;
+      let v=meta?.regularMarketPrice;
+      if(v==null){const cl=res?.indicators?.quote?.[0]?.close?.filter(x=>x!=null);v=cl&&cl.length?cl[cl.length-1]:null;}
+      return v;
+    }catch{return null;}
+  };
+  const[tyx,tnx,dxy]=await Promise.all([pull('^TYX'),pull('^TNX'),pull('DX-Y.NYB')]);
+  // Yahoo quotes ^TYX/^TNX as yield*10 (e.g. 50.72 = 5.072%). Normalize.
+  const y30=tyx!=null?(tyx>15?tyx/10:tyx):null;
+  const y10=tnx!=null?(tnx>15?tnx/10:tnx):null;
+  updRates(y30,y10,dxy);
 }
 
 async function refreshAll(){
   document.getElementById('vd-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  const all=allStocks();
-  all.forEach(s=>{const e=document.getElementById(`pr-${s.t}`);if(e)e.textContent='...'});
-  for(const s of all){
-    const q=await gqThrottled(s.t);
-    if(s.t==='HYG')updHYG(q);
-    updCard(s,q);
-  }
-  // Serialized (not Promise.all) so these count against the same rate budget
-  const btcQ=await gqThrottled('BINANCE:BTCUSDT');
+  // Core + signal quotes only — a handful of calls, throttled.
+  const hygQ=await gqThrottled('HYG');   updHYG(hygQ);
+  const tslaQ=await gqThrottled('TSLA');  updTSLA(tslaQ);
   const smhQ=await gqThrottled('SMH');
-  const igvQ=await gqThrottled('IGV');
-  const pltrQ=await gqThrottled('PLTR');
-  const msftQ=await gqThrottled('MSFT');
-  if(btcQ&&btcQ.c)updBTC(btcQ);else{const b2=await gqThrottled('BTCUSDT');if(b2&&b2.c)updBTC(b2);}
+  const igvQ=await gqThrottled('IGV');    updRatio(smhQ,igvQ);
+  let btcQ=await gqThrottled('BINANCE:BTCUSDT');
+  if(!btcQ||!btcQ.c){const b2=await gqThrottled('BTCUSDT');if(b2&&b2.c)btcQ=b2;}
+  if(btcQ&&btcQ.c)updBTC(btcQ);
+  // Signal cards with their own fetch (Yahoo/FRED/CNN)
   await loadVIX();
-  updRatio(smhQ,igvQ);
-  if(pltrQ&&msftQ&&pltrQ.c&&msftQ.c)updPLTRMSFT(pltrQ,msftQ);
   await loadXLF();
   await loadSPXROC();
   await loadSparkline();
   await loadBAML();
-  updateTabAlerts();
+  await loadRates();
   document.getElementById('vd-ref').textContent=`Updated: ${new Date().toLocaleTimeString()}`;
 }
 
-async function fetchNews(ticker){
-  const btn=document.getElementById(`nb-${ticker}`),div=document.getElementById(`nw-${ticker}`);
-  btn.disabled=true;
-  div.innerHTML=`<span class="spin"></span><span style="color:var(--muted);font-size:15px">Searching for recent news...</span>`;
-  const s=allStocks().find(x=>x.t===ticker);
-  const pi=prices[ticker]?`Current price: $${prices[ticker].p.toFixed(2)} (${prices[ticker].cp>=0?'+':''}${prices[ticker].cp.toFixed(2)}% today).`:'';
-  const ed=earningDates[ticker]?`Next earnings: ${earningDates[ticker]}.`:'';
-  const thesisTxt=s.th||s.sub||'Research pipeline name.';
-  const prompt=`Financial research for Visser AI Macro Nexus investor (long physical AI infrastructure, cautious SaaS).
-Find 3 most recent relevant news for ${ticker} (${s.n}). ${pi} ${ed}
-Thesis: "${thesisTxt}"
-Include actual article URL. JSON only:
-{"items":[{"headline":"...","url":"https://...","source":"...","sentiment":"BULLISH|BEARISH|NEUTRAL","relevance":"one sentence"}],"summary":"one sentence overall"}`;
-  try{
-    const res=await fetch(`${W}/news`,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:1200,
-        tools:[{type:'web_search_20250305',name:'web_search'}],
-        messages:[{role:'user',content:prompt}]})});
-    const rawText=await res.text();
-    let data;try{data=JSON.parse(rawText);}catch(je){throw new Error(`Worker error (${res.status}): ${rawText.substring(0,200)}`);}
-    if(data.error)throw new Error(data.error.message||JSON.stringify(data.error));
-    const txt=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
-    const m=txt.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/);
-    if(!m)throw new Error(`No JSON found in response`);
-    const p=JSON.parse(m[0]);let h='';
-    if(p.summary)h+=`<div class="nsum">${p.summary}</div>`;
-    (p.items||[]).forEach((item,i)=>{
-      const sc=item.sentiment==='BULLISH'?'nbull':item.sentiment==='BEARISH'?'nbear':'nneut';
-      const hasU=item.url&&item.url.startsWith('http');
-      const bid=`cp-${ticker}-${i}`;
-      h+=`<div class="nitem">
-        <div class="nhl">${hasU?`<a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.headline} ↗</a>`:`<span class="nl">${item.headline}</span>`}</div>
-        <div class="nmeta"><span class="nb ${sc}">${item.sentiment}</span>${item.source?`<span class="nsrc">${item.source}</span>`:''}${hasU?`<button class="cpbtn" id="${bid}" onclick="cpLink('${item.url.replace(/'/g,"\\'")}','${bid}')">Copy Link</button>`:''}<span class="nrel">${item.relevance}</span></div>
-      </div>`;
-    });
-    if(!(p.items||[]).length)h+=`<span class="nph">No recent news found.</span>`;
-    div.innerHTML=h;btn.textContent='↻ Refresh';btn.disabled=false;
-  }catch(e){div.innerHTML=`<span class="errt">Error: ${e.message}</span>`;btn.textContent='Retry';btn.disabled=false;}
-}
-
-function fetchTabNews(){
-  const map={t1:WL.t1,rack:WL.rack,pwr:WL.pwr,research:WL.research,mac:WL.mac,cmd:[]};
-  (map[activeTab]||[]).forEach((s,i)=>setTimeout(()=>fetchNews(s.t),i*800));
-}
+function fetchNews(){}
+function fetchTabNews(){}
 
 function cpLink(url,id){
   const btn=document.getElementById(id);
