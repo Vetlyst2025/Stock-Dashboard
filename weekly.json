@@ -1,0 +1,14 @@
+{
+  "asOf": "2026-11-27",
+  "flags": { "GLW": "Rule #10 insider flag" },
+  "suspended": {},
+  "names": {
+    "GEV":  { "score": 10, "peg": null,  "r13": "Tranche plan (not Rule #13)" },
+    "VRT":  { "score": 10, "peg": 0.472, "r13": "Score under 40: a close above 55 opens a trigger" },
+    "MRVL": { "score": 10, "peg": 0.265, "r13": "Armed since Nov 6" },
+    "ETN":  { "score": 0,  "peg": 1.064, "r13": "Armed since Oct 16" },
+    "GLW":  { "score": 10, "peg": 0.663, "r13": "Gated by Rule #10" },
+    "AMKR": { "score": 0,  "peg": 1.374, "r13": "Armed since Oct 9" }
+  },
+  "dates": [ { "d": "2026-12-03", "t": "GLW Rule #10 review (SEC filings)" } ]
+}
